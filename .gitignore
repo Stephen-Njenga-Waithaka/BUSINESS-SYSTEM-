@@ -1,0 +1,10 @@
+.idea/
+.vscode/
+
+# Build outputs
+*.exe
+*.obj
+*.o
+*.out
+build/
+dist/

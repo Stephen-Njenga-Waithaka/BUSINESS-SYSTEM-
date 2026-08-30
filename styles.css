@@ -92,6 +92,7 @@ select {
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
 }
 
 .brand-mark,
@@ -103,13 +104,15 @@ select {
 }
 
 .brand-mark {
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  background: #f59e0b;
-  color: #111827;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  display: block;
+  flex: 0 0 88px;
+  width: 88px;
+  height: 58px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
 }
 
 .brand-block h1,
@@ -121,6 +124,10 @@ select {
 .spotlight-panel h3,
 .report-panel h3 {
   margin: 0;
+}
+
+.brand-block h1 {
+  line-height: 1.15;
 }
 
 .eyebrow {
@@ -227,6 +234,10 @@ select {
   line-height: 1.55;
 }
 
+.topbar-copy {
+  min-width: 0;
+}
+
 .breadcrumb-row {
   margin-bottom: 8px;
 }
@@ -326,6 +337,17 @@ select {
   filter: saturate(1.04);
 }
 
+.nav-link:focus-visible,
+.icon-button:focus-visible,
+.primary-button:focus-visible,
+.secondary-button:focus-visible,
+.search-field input:focus-visible,
+.stack-form input:focus-visible,
+.stack-form select:focus-visible {
+  outline: 3px solid rgba(245, 158, 11, 0.34);
+  outline-offset: 2px;
+}
+
 .metric-grid,
 .overview-band,
 .content-grid,
@@ -375,7 +397,9 @@ select {
 
 .metric-card h3 {
   font-size: 1.8rem;
+  line-height: 1.15;
   margin-bottom: 8px;
+  overflow-wrap: anywhere;
 }
 
 .metric-card span,
@@ -436,6 +460,7 @@ select {
 
 table {
   width: 100%;
+  min-width: 720px;
   border-collapse: collapse;
 }
 
@@ -623,6 +648,16 @@ tbody tr:hover {
 
   .topbar {
     padding: 20px;
+  }
+
+  .brand-block {
+    align-items: flex-start;
+  }
+
+  .brand-mark {
+    flex-basis: 72px;
+    width: 72px;
+    height: 52px;
   }
 
   .topbar,

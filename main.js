@@ -23,6 +23,75 @@ const state = {
 };
 
 let app = null;
+const STORAGE_KEY = "snw-business-system-state";
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function normalizeNumber(value, fallback = 0) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+}
+
+function restoreStoredState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved || typeof saved !== "object") {
+      return;
+    }
+
+    const sectionIds = getSections().map((section) => section.id);
+    if (sectionIds.includes(saved.activeSection)) state.activeSection = saved.activeSection;
+    if (saved.role === "admin" || saved.role === "staff") state.role = saved.role;
+    if (typeof saved.search === "string") state.search = saved.search;
+    if (typeof saved.notice === "string") state.notice = saved.notice;
+    state.dailyRevenue = normalizeNumber(saved.dailyRevenue, state.dailyRevenue);
+    state.monthlyRevenue = normalizeNumber(saved.monthlyRevenue, state.monthlyRevenue);
+    state.expenses = normalizeNumber(saved.expenses, state.expenses);
+
+    if (Array.isArray(saved.inventory)) {
+      const inventory = saved.inventory
+        .map((item) => ({
+          id: normalizeNumber(item.id),
+          name: String(item.name || "").trim(),
+          stock: normalizeNumber(item.stock),
+          buyPrice: normalizeNumber(item.buyPrice),
+          sellPrice: normalizeNumber(item.sellPrice),
+          category: String(item.category || "").trim()
+        }))
+        .filter((item) => item.id > 0 && item.name && item.category && item.stock >= 0 && item.buyPrice >= 0 && item.sellPrice >= 0);
+
+      if (inventory.length) {
+        state.inventory = inventory;
+      }
+    }
+
+    if (Array.isArray(saved.activity)) {
+      state.activity = saved.activity.slice(0, 8).map((entry) => ({
+        title: String(entry.title || "Activity"),
+        detail: String(entry.detail || ""),
+        time: String(entry.time || "Just now"),
+        tone: ["accent", "warning", "neutral"].includes(entry.tone) ? entry.tone : "neutral"
+      }));
+    }
+  } catch (error) {
+    state.notice = "Saved browser data could not be loaded, so seed records are active.";
+  }
+}
+
+function persistState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (error) {
+    state.notice = "Browser storage is unavailable; changes are active for this session only.";
+  }
+}
 
 function formatCurrency(value) {
   return new Intl.NumberFormat("en-KE", {
@@ -88,9 +157,9 @@ function renderSidebar() {
     <aside class="sidebar">
       <div class="sidebar-top">
         <div class="brand-block">
-          <span class="brand-mark">SNW</span>
+          <img class="brand-mark" src="samwak business system.jpeg" alt="SNW Business System hardware and plumbing logo" />
           <div>
-            <p class="eyebrow">Collections Ltd</p>
+            <p class="eyebrow">Hardware & Plumbing</p>
             <h1>Business System</h1>
           </div>
         </div>
@@ -138,7 +207,7 @@ function renderTopbar() {
       <div class="topbar-tools">
         <label class="search-field">
           <span class="search-icon">SR</span>
-          <input id="search-input" type="search" placeholder="Search product, ID, category" value="${state.search}" />
+          <input id="search-input" type="search" placeholder="Search product, ID, category" value="${escapeHtml(state.search)}" />
         </label>
         <button class="icon-button" type="button" aria-label="Notifications" data-toolbar-action="notifications">NT</button>
         <button class="primary-button" type="button" data-toolbar-action="add-record">Restock</button>
@@ -152,7 +221,7 @@ function renderNoticeBar() {
   return `
     <section class="notice-bar">
       <strong>System Message</strong>
-      <span id="action-response">${state.notice}</span>
+      <span id="action-response">${escapeHtml(state.notice)}</span>
     </section>
   `;
 }
@@ -169,9 +238,9 @@ function renderMetricCards(metrics) {
     <section class="metric-grid">
       ${cards.map((card) => `
         <article class="metric-card">
-          <p class="eyebrow">${card.label}</p>
-          <h3>${card.value}</h3>
-          <span>${card.detail}</span>
+          <p class="eyebrow">${escapeHtml(card.label)}</p>
+          <h3>${escapeHtml(card.value)}</h3>
+          <span>${escapeHtml(card.detail)}</span>
         </article>
       `).join("")}
     </section>
@@ -192,8 +261,8 @@ function renderInventoryRows() {
   return rows.map((item) => `
     <tr>
       <td>#${item.id}</td>
-      <td>${item.name}</td>
-      <td>${item.category}</td>
+      <td>${escapeHtml(item.name)}</td>
+      <td>${escapeHtml(item.category)}</td>
       <td>${item.stock}</td>
       <td>${formatCurrency(item.sellPrice)}</td>
       <td><span class="stock-pill ${item.stock < 5 ? "stock-pill--low" : "stock-pill--ok"}">${item.stock < 5 ? "Low" : "Stable"}</span></td>
@@ -304,7 +373,7 @@ function renderRestockPanel() {
         <div class="queue-list">
           ${lowStock.length ? lowStock.map((item) => `
             <div class="queue-item">
-              <span>${item.name}</span>
+              <span>${escapeHtml(item.name)}</span>
               <strong>${item.stock} left</strong>
             </div>
           `).join("") : `<p class="muted-copy">No urgent purchase order is needed right now.</p>`}
@@ -327,10 +396,10 @@ function renderActivityPanel() {
         ${state.activity.map((entry) => `
           <article class="activity activity--${entry.tone}">
             <div>
-              <h4>${entry.title}</h4>
-              <p>${entry.detail}</p>
+              <h4>${escapeHtml(entry.title)}</h4>
+              <p>${escapeHtml(entry.detail)}</p>
             </div>
-            <span>${entry.time}</span>
+            <span>${escapeHtml(entry.time)}</span>
           </article>
         `).join("")}
       </div>
@@ -354,7 +423,7 @@ function renderActionPanel() {
         <button class="primary-button" data-action="simulate-sale">Simulate Sale</button>
         <button class="primary-button" data-action="toggle-role">Switch Role</button>
       </div>
-      <p class="action-response">${lowStockNames ? `Restock focus: ${lowStockNames}.` : "Stock levels are balanced for now."}</p>
+      <p class="action-response">${escapeHtml(lowStockNames ? `Restock focus: ${lowStockNames}.` : "Stock levels are balanced for now.")}</p>
     </article>
   `;
 }
@@ -375,7 +444,7 @@ function renderSalesPanel() {
           <label>
             Product
             <select name="productId">
-              ${state.inventory.map((item) => `<option value="${item.id}">${item.name}</option>`).join("")}
+              ${state.inventory.map((item) => `<option value="${item.id}" ${item.stock === 0 ? "disabled" : ""}>${escapeHtml(item.name)}${item.stock === 0 ? " - out of stock" : ""}</option>`).join("")}
             </select>
           </label>
           <label>
@@ -388,7 +457,7 @@ function renderSalesPanel() {
 
       <article class="panel spotlight-panel">
         <p class="eyebrow">Top Item</p>
-        <h3>${bestSeller.name}</h3>
+        <h3>${escapeHtml(bestSeller.name)}</h3>
         <p>This product leads the current price ladder and should stay visible in the active sales mix.</p>
         <div class="spotlight-metrics">
           <strong>${formatCurrency(bestSeller.sellPrice)}</strong>
@@ -458,11 +527,12 @@ function renderMainContent(metrics) {
   `;
 }
 
-function renderDashboard() {
+function renderDashboard(options = {}) {
   if (!app) {
     return;
   }
 
+  persistState();
   const metrics = computeMetrics();
 
   app.innerHTML = `
@@ -473,6 +543,14 @@ function renderDashboard() {
   `;
 
   bindEvents();
+
+  if (options.focusSearch) {
+    const searchInput = document.querySelector("#search-input");
+    if (searchInput) {
+      searchInput.focus();
+      searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length);
+    }
+  }
 }
 
 function bindSectionEvents() {
@@ -492,7 +570,7 @@ function bindSearch() {
 
   searchInput.addEventListener("input", (event) => {
     state.search = event.target.value;
-    renderDashboard();
+    renderDashboard({ focusSearch: true });
   });
 }
 
@@ -508,7 +586,13 @@ function bindQuickActions() {
       }
 
       if (button.dataset.action === "simulate-sale") {
-        const target = state.inventory[0];
+        const target = state.inventory.find((item) => item.stock > 0);
+        if (!target) {
+          state.notice = "No stock is available for a simulated sale.";
+          renderDashboard();
+          return;
+        }
+
         target.stock = Math.max(0, target.stock - 1);
         state.dailyRevenue += target.sellPrice;
         state.monthlyRevenue += target.sellPrice;
@@ -547,11 +631,43 @@ function bindToolbarActions() {
       }
 
       if (button.dataset.toolbarAction === "export-view") {
-        state.notice = `Export prepared for ${getSectionTitle().toLowerCase()}.`;
+        exportInventoryCsv();
+        state.notice = `CSV export downloaded for ${getSectionTitle().toLowerCase()}.`;
         renderDashboard();
       }
     });
   });
+}
+
+function escapeCsv(value) {
+  const text = String(value);
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function exportInventoryCsv() {
+  const rows = [
+    ["ID", "Name", "Category", "Stock", "Buy Price", "Sell Price", "Status"],
+    ...getFilteredInventory().map((item) => [
+      item.id,
+      item.name,
+      item.category,
+      item.stock,
+      item.buyPrice,
+      item.sellPrice,
+      item.stock < 5 ? "Low" : "Stable"
+    ])
+  ];
+  const csv = rows.map((row) => row.map(escapeCsv).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "snw-inventory-export.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
 
 function bindSaleForm() {
@@ -668,6 +784,7 @@ function startApp() {
     return;
   }
 
+  restoreStoredState();
   renderDashboard();
 }
 

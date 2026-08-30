@@ -47,6 +47,16 @@ float dailyRevenue = 0.0f;
 HWND gOutput = NULL;
 HWND gStatus = NULL;
 
+// UI Styling
+HFONT gTitleFont = NULL;
+HFONT gLabelFont = NULL;
+HFONT gNormalFont = NULL;
+HBRUSH gBgBrush = NULL;
+HBRUSH gPrimaryBrush = NULL;
+COLORREF gPrimaryColor = 0x0F766E;
+COLORREF gBgColor = 0xF4F6F8;
+COLORREF gTextColor = 0x172033;
+
 void trimTrailingWhitespace(char* text) {
     int len = (int)strlen(text);
     while (len > 0 && (text[len - 1] == ' ' || text[len - 1] == '\t' ||
@@ -54,6 +64,23 @@ void trimTrailingWhitespace(char* text) {
         text[len - 1] = '\0';
         len--;
     }
+}
+
+void initializeUIFonts() {
+    gTitleFont = CreateFontA(20, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
+        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+        DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE, "Segoe UI");
+
+    gLabelFont = CreateFontA(13, 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE,
+        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+        DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE, "Segoe UI");
+
+    gNormalFont = CreateFontA(12, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+        DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE, "Segoe UI");
+
+    gBgBrush = CreateSolidBrush(gBgColor);
+    gPrimaryBrush = CreateSolidBrush(gPrimaryColor);
 }
 
 void generateID(char* code) {
@@ -530,72 +557,101 @@ void handleChangePassword(HWND hwnd) {
 }
 
 void createLabel(HWND hwnd, const char* text, int x, int y, int w, int h) {
-    CreateWindowA("STATIC", text, WS_VISIBLE | WS_CHILD,
+    HWND label = CreateWindowA("STATIC", text, WS_VISIBLE | WS_CHILD,
         x, y, w, h, hwnd, NULL, NULL, NULL);
+    if (label && gLabelFont) {
+        SendMessageA(label, WM_SETFONT, (WPARAM)gLabelFont, TRUE);
+    }
 }
 
 void createMainControls(HWND hwnd) {
-    CreateWindowA("STATIC", "SNW Business Manager", WS_VISIBLE | WS_CHILD,
+    HWND titleLabel = CreateWindowA("STATIC", "SNW Business Manager", WS_VISIBLE | WS_CHILD,
         20, 15, 260, 25, hwnd, NULL, NULL, NULL);
+    if (titleLabel && gTitleFont) {
+        SendMessageA(titleLabel, WM_SETFONT, (WPARAM)gTitleFont, TRUE);
+    }
 
     createLabel(hwnd, "Username", 20, 55, 70, 20);
-    CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER,
+    HWND userEdit = CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER,
         95, 52, 120, 24, hwnd, (HMENU)IDC_USERNAME, NULL, NULL);
+    if (userEdit && gNormalFont) SendMessageA(userEdit, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
 
     createLabel(hwnd, "Password", 230, 55, 70, 20);
-    CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER | ES_PASSWORD,
+    HWND passEdit = CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER | ES_PASSWORD,
         305, 52, 120, 24, hwnd, (HMENU)IDC_PASSWORD, NULL, NULL);
+    if (passEdit && gNormalFont) SendMessageA(passEdit, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
 
-    CreateWindowA("BUTTON", "Login", WS_VISIBLE | WS_CHILD,
+    HWND loginBtn = CreateWindowA("BUTTON", "Login", WS_VISIBLE | WS_CHILD,
         440, 50, 100, 28, hwnd, (HMENU)IDC_LOGIN, NULL, NULL);
+    if (loginBtn && gNormalFont) SendMessageA(loginBtn, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
 
     createLabel(hwnd, "Product ID", 20, 100, 80, 20);
-    CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER,
+    HWND idEdit = CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER,
         95, 97, 100, 24, hwnd, (HMENU)IDC_PRODUCT_ID, NULL, NULL);
+    if (idEdit && gNormalFont) SendMessageA(idEdit, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
 
     createLabel(hwnd, "Name", 210, 100, 45, 20);
-    CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER,
+    HWND nameEdit = CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER,
         255, 97, 170, 24, hwnd, (HMENU)IDC_PRODUCT_NAME, NULL, NULL);
+    if (nameEdit && gNormalFont) SendMessageA(nameEdit, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
 
     createLabel(hwnd, "Stock Qty", 440, 100, 65, 20);
-    CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER,
+    HWND stockEdit = CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER,
         505, 97, 80, 24, hwnd, (HMENU)IDC_STOCK_QTY, NULL, NULL);
+    if (stockEdit && gNormalFont) SendMessageA(stockEdit, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
 
     createLabel(hwnd, "Buy Price", 20, 135, 80, 20);
-    CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER,
+    HWND buyEdit = CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER,
         95, 132, 100, 24, hwnd, (HMENU)IDC_BUY_PRICE, NULL, NULL);
+    if (buyEdit && gNormalFont) SendMessageA(buyEdit, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
 
     createLabel(hwnd, "Sell Price", 210, 135, 80, 20);
-    CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER,
+    HWND sellEdit = CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER,
         285, 132, 100, 24, hwnd, (HMENU)IDC_SELL_PRICE, NULL, NULL);
+    if (sellEdit && gNormalFont) SendMessageA(sellEdit, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
 
     createLabel(hwnd, "Sale Qty", 400, 135, 60, 20);
-    CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER,
+    HWND saleQtyEdit = CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER,
         460, 132, 80, 24, hwnd, (HMENU)IDC_SALE_QTY, NULL, NULL);
+    if (saleQtyEdit && gNormalFont) SendMessageA(saleQtyEdit, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
 
-    CreateWindowA("BUTTON", "Restock / Add", WS_VISIBLE | WS_CHILD,
+    HWND restockBtn = CreateWindowA("BUTTON", "Restock / Add", WS_VISIBLE | WS_CHILD,
         20, 175, 130, 30, hwnd, (HMENU)IDC_RESTOCK, NULL, NULL);
-    CreateWindowA("BUTTON", "Record Sale", WS_VISIBLE | WS_CHILD,
+    if (restockBtn && gNormalFont) SendMessageA(restockBtn, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
+
+    HWND saleBtn = CreateWindowA("BUTTON", "Record Sale", WS_VISIBLE | WS_CHILD,
         160, 175, 130, 30, hwnd, (HMENU)IDC_SALE, NULL, NULL);
-    CreateWindowA("BUTTON", "Show Inventory", WS_VISIBLE | WS_CHILD,
+    if (saleBtn && gNormalFont) SendMessageA(saleBtn, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
+
+    HWND invBtn = CreateWindowA("BUTTON", "Show Inventory", WS_VISIBLE | WS_CHILD,
         300, 175, 130, 30, hwnd, (HMENU)IDC_INVENTORY, NULL, NULL);
-    CreateWindowA("BUTTON", "Admin Report", WS_VISIBLE | WS_CHILD,
+    if (invBtn && gNormalFont) SendMessageA(invBtn, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
+
+    HWND reportBtn = CreateWindowA("BUTTON", "Admin Report", WS_VISIBLE | WS_CHILD,
         440, 175, 110, 30, hwnd, (HMENU)IDC_REPORT, NULL, NULL);
-    CreateWindowA("BUTTON", "Refresh", WS_VISIBLE | WS_CHILD,
+    if (reportBtn && gNormalFont) SendMessageA(reportBtn, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
+
+    HWND refreshBtn = CreateWindowA("BUTTON", "Refresh", WS_VISIBLE | WS_CHILD,
         560, 175, 90, 30, hwnd, (HMENU)IDC_REFRESH, NULL, NULL);
+    if (refreshBtn && gNormalFont) SendMessageA(refreshBtn, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
 
     createLabel(hwnd, "New Password", 20, 220, 90, 20);
-    CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER | ES_PASSWORD,
+    HWND newPassEdit = CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER | ES_PASSWORD,
         115, 217, 180, 24, hwnd, (HMENU)IDC_NEW_PASSWORD, NULL, NULL);
-    CreateWindowA("BUTTON", "Change Password", WS_VISIBLE | WS_CHILD,
+    if (newPassEdit && gNormalFont) SendMessageA(newPassEdit, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
+
+    HWND changePassBtn = CreateWindowA("BUTTON", "Change Password", WS_VISIBLE | WS_CHILD,
         310, 215, 140, 28, hwnd, (HMENU)IDC_CHANGE_PASSWORD, NULL, NULL);
+    if (changePassBtn && gNormalFont) SendMessageA(changePassBtn, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
 
     gStatus = CreateWindowA("STATIC", "Log in to begin.", WS_VISIBLE | WS_CHILD,
         20, 255, 640, 20, hwnd, (HMENU)IDC_STATUS, NULL, NULL);
+    if (gStatus && gNormalFont) SendMessageA(gStatus, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
 
     gOutput = CreateWindowA("EDIT", "", WS_VISIBLE | WS_CHILD | WS_BORDER |
         ES_LEFT | ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL,
         20, 285, 640, 260, hwnd, (HMENU)IDC_OUTPUT, NULL, NULL);
+    if (gOutput && gNormalFont) SendMessageA(gOutput, WM_SETFONT, (WPARAM)gNormalFont, TRUE);
 
     setLoggedInState(hwnd, 0);
 }
@@ -603,8 +659,31 @@ void createMainControls(HWND hwnd) {
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     switch (uMsg) {
     case WM_CREATE:
+        initializeUIFonts();
         createMainControls(hwnd);
         break;
+
+    case WM_ERASEBKGND: {
+        HDC hdc = (HDC)wParam;
+        RECT rect;
+        GetClientRect(hwnd, &rect);
+        FillRect(hdc, &rect, gBgBrush);
+        return 1;
+    }
+
+    case WM_CTLCOLORSTATIC: {
+        HDC hdc = (HDC)wParam;
+        SetBkColor(hdc, gBgColor);
+        SetTextColor(hdc, gTextColor);
+        return (LRESULT)gBgBrush;
+    }
+
+    case WM_CTLCOLOREDIT: {
+        HDC hdc = (HDC)wParam;
+        SetBkColor(hdc, RGB(255, 255, 255));
+        SetTextColor(hdc, gTextColor);
+        return (LRESULT)GetStockObject(WHITE_BRUSH);
+    }
 
     case WM_COMMAND:
         switch (LOWORD(wParam)) {
@@ -640,6 +719,11 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
     case WM_CLOSE:
         saveBusinessData(shop, productCount, totalEarnings, totalSpending);
         createBackup(shop, productCount, totalEarnings, totalSpending);
+        if (gTitleFont) DeleteObject(gTitleFont);
+        if (gLabelFont) DeleteObject(gLabelFont);
+        if (gNormalFont) DeleteObject(gNormalFont);
+        if (gBgBrush) DeleteObject(gBgBrush);
+        if (gPrimaryBrush) DeleteObject(gPrimaryBrush);
         DestroyWindow(hwnd);
         return 0;
 
@@ -668,7 +752,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     wc.hInstance = hInstance;
     wc.lpszClassName = "SNWBusinessManagerWindow";
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
-    wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
+    wc.hbrBackground = NULL;
 
     RegisterClassA(&wc);
 

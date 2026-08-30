@@ -1,24 +1,24 @@
 :root {
-  --bg: #eef2f7;
-  --bg-accent: #dbe7ff;
+  --bg: #f4f6f8;
+  --bg-accent: #dce8f5;
   --surface: #ffffff;
-  --surface-soft: #f7f9fc;
-  --sidebar: #111827;
-  --sidebar-soft: #1f2937;
-  --text: #111827;
-  --muted: #6b7280;
-  --line: #d7dfeb;
-  --line-strong: #c4d0e3;
-  --primary: #2563eb;
-  --primary-strong: #1d4ed8;
-  --primary-soft: rgba(37, 99, 235, 0.12);
-  --success-soft: rgba(5, 150, 105, 0.12);
-  --success-text: #047857;
-  --warning-soft: rgba(217, 119, 6, 0.14);
-  --warning-text: #b45309;
-  --shadow: 0 18px 46px rgba(15, 23, 42, 0.08);
-  --radius-lg: 24px;
-  --radius-md: 14px;
+  --surface-soft: #f8fafc;
+  --sidebar: #162033;
+  --sidebar-soft: #223048;
+  --text: #172033;
+  --muted: #64748b;
+  --line: #d8e0ea;
+  --line-strong: #b9c6d6;
+  --primary: #0f766e;
+  --primary-strong: #115e59;
+  --primary-soft: rgba(15, 118, 110, 0.11);
+  --success-soft: rgba(22, 163, 74, 0.12);
+  --success-text: #15803d;
+  --warning-soft: rgba(202, 138, 4, 0.15);
+  --warning-text: #a16207;
+  --shadow: 0 16px 38px rgba(15, 23, 42, 0.08);
+  --radius-lg: 18px;
+  --radius-md: 10px;
 }
 
 * {
@@ -31,8 +31,7 @@ body {
   min-height: 100%;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   background:
-    radial-gradient(circle at top right, rgba(37, 99, 235, 0.08), transparent 28%),
-    linear-gradient(180deg, #f6f8fc 0%, #ecf1f8 100%);
+    linear-gradient(180deg, #f7f9fb 0%, #edf2f7 100%);
   color: var(--text);
 }
 
@@ -47,13 +46,7 @@ select {
 }
 
 .page-glow {
-  position: fixed;
-  width: 360px;
-  height: 360px;
-  border-radius: 50%;
-  filter: blur(64px);
-  pointer-events: none;
-  opacity: 0.55;
+  display: none;
 }
 
 .page-glow--left {
@@ -73,9 +66,9 @@ select {
   z-index: 1;
   display: grid;
   grid-template-columns: 290px minmax(0, 1fr);
-  gap: 24px;
+  gap: 18px;
   min-height: 100vh;
-  padding: 20px;
+  padding: 16px;
 }
 
 .sidebar {
@@ -83,10 +76,10 @@ select {
   flex-direction: column;
   justify-content: space-between;
   gap: 24px;
-  padding: 26px 20px;
-  background: linear-gradient(180deg, #0f172a 0%, #1f2937 100%);
+  padding: 22px 18px;
+  background: linear-gradient(180deg, var(--sidebar) 0%, var(--sidebar-soft) 100%);
   color: #f9fafb;
-  border-radius: 28px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
 }
 
@@ -112,9 +105,9 @@ select {
 .brand-mark {
   width: 56px;
   height: 56px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-  color: #eff6ff;
+  border-radius: 14px;
+  background: #f59e0b;
+  color: #111827;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -142,7 +135,7 @@ select {
 .profile-card {
   padding: 18px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
+  border-radius: 14px;
   background: rgba(255, 255, 255, 0.04);
 }
 
@@ -170,7 +163,7 @@ select {
   width: 100%;
   padding: 13px 14px;
   border: 1px solid transparent;
-  border-radius: 16px;
+  border-radius: 10px;
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -179,15 +172,15 @@ select {
 
 .nav-link:hover,
 .nav-link.is-active {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(147, 197, 253, 0.28);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(245, 158, 11, 0.35);
   transform: translateX(3px);
 }
 
 .nav-icon {
   width: 34px;
   height: 34px;
-  border-radius: 12px;
+  border-radius: 9px;
   background: rgba(255, 255, 255, 0.08);
   font-size: 0.72rem;
   letter-spacing: 0.08em;
@@ -203,9 +196,9 @@ select {
 .profile-avatar {
   width: 54px;
   height: 54px;
-  border-radius: 16px;
-  background: rgba(59, 130, 246, 0.18);
-  color: #dbeafe;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fde68a;
   font-weight: 700;
 }
 
@@ -220,13 +213,11 @@ select {
   justify-content: space-between;
   align-items: flex-start;
   gap: 18px;
-  padding: 24px 28px;
-  border-radius: 28px;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  padding: 22px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
 }
 
 .topbar-copy p:last-child {
@@ -244,7 +235,7 @@ select {
   display: inline-flex;
   align-items: center;
   padding: 6px 10px;
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--surface-soft);
   color: var(--muted);
   border: 1px solid var(--line);
@@ -279,7 +270,7 @@ select {
   min-height: 46px;
   padding: 12px 14px 12px 40px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--surface);
   color: var(--text);
   outline: none;
@@ -294,14 +285,14 @@ select {
 .stack-form input:focus,
 .stack-form select:focus {
   border-color: rgba(37, 99, 235, 0.42);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+  box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.1);
 }
 
 .icon-button,
 .primary-button,
 .secondary-button {
   min-height: 46px;
-  border-radius: 14px;
+  border-radius: 10px;
   border: 0;
   cursor: pointer;
   transition: transform 160ms ease, filter 160ms ease, background 160ms ease;
@@ -316,9 +307,9 @@ select {
 
 .primary-button {
   padding: 0 18px;
-  background: linear-gradient(135deg, var(--primary), var(--primary-strong));
-  color: #eff6ff;
-  box-shadow: 0 14px 28px rgba(37, 99, 235, 0.18);
+  background: var(--primary);
+  color: #f0fdfa;
+  box-shadow: 0 12px 22px rgba(15, 118, 110, 0.16);
 }
 
 .secondary-button {
@@ -349,9 +340,9 @@ select {
   justify-content: space-between;
   gap: 14px;
   padding: 14px 18px;
-  border-radius: 18px;
-  background: rgba(37, 99, 235, 0.08);
-  border: 1px solid rgba(37, 99, 235, 0.12);
+  border-radius: 12px;
+  background: rgba(15, 118, 110, 0.08);
+  border: 1px solid rgba(15, 118, 110, 0.14);
   color: var(--primary-strong);
 }
 
@@ -372,16 +363,14 @@ select {
 .metric-card,
 .overview-card,
 .panel {
-  background: rgba(255, 255, 255, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: var(--surface);
+  border: 1px solid var(--line);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
 }
 
 .metric-card {
-  padding: 22px;
-  border-radius: 22px;
+  padding: 20px;
+  border-radius: 14px;
 }
 
 .metric-card h3 {
@@ -401,12 +390,12 @@ select {
 
 .overview-card {
   padding: 22px;
-  border-radius: 22px;
+  border-radius: 14px;
 }
 
 .overview-card--primary {
-  background: linear-gradient(135deg, #eff6ff, #dbeafe);
-  border-color: rgba(59, 130, 246, 0.16);
+  background: #ecfdf5;
+  border-color: rgba(15, 118, 110, 0.16);
 }
 
 .content-grid {
@@ -432,7 +421,7 @@ select {
   display: inline-flex;
   align-items: center;
   padding: 7px 12px;
-  border-radius: 999px;
+  border-radius: 8px;
   font-size: 0.8rem;
 }
 
@@ -465,7 +454,7 @@ th {
 }
 
 tbody tr:hover {
-  background: rgba(37, 99, 235, 0.04);
+  background: rgba(15, 118, 110, 0.04);
 }
 
 .empty-state {
@@ -499,7 +488,7 @@ tbody tr:hover {
   justify-content: space-between;
   gap: 14px;
   padding: 14px 16px;
-  border-radius: 16px;
+  border-radius: 10px;
   border: 1px solid transparent;
 }
 
@@ -556,6 +545,12 @@ tbody tr:hover {
   margin-top: 6px;
 }
 
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
 .stack-form label {
   display: grid;
   gap: 8px;
@@ -569,12 +564,38 @@ tbody tr:hover {
   align-items: center;
   margin-top: 24px;
   padding: 16px 18px;
-  border-radius: 18px;
+  border-radius: 12px;
   background: var(--primary-soft);
 }
 
 .spotlight-metrics strong {
   font-size: 1.5rem;
+}
+
+.queue-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.queue-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.queue-item strong {
+  color: var(--warning-text);
+  white-space: nowrap;
+}
+
+.muted-copy {
+  color: var(--muted);
+  line-height: 1.55;
 }
 
 @media (max-width: 1200px) {
@@ -623,6 +644,10 @@ tbody tr:hover {
   .notice-bar {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
   }
 
   .icon-button {

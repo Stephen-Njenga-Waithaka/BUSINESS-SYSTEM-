@@ -35,8 +35,9 @@ function formatCurrency(value) {
 function getSections() {
   return [
     { id: "dashboard", label: "Overview", icon: "OV" },
+    { id: "restock", label: "Restocking", icon: "RS" },
     { id: "inventory", label: "Inventory", icon: "IN" },
-    { id: "sales", label: "Sales Desk", icon: "SA" },
+    { id: "sales", label: "Sales", icon: "SA" },
     { id: "reports", label: "Reports", icon: "RP" }
   ];
 }
@@ -63,13 +64,15 @@ function getFilteredInventory() {
 
 function getSectionTitle() {
   if (state.activeSection === "dashboard") return "Business Dashboard";
+  if (state.activeSection === "restock") return "Restocking Desk";
   if (state.activeSection === "inventory") return "Inventory Records";
-  if (state.activeSection === "sales") return "Sales Capture";
+  if (state.activeSection === "sales") return "Sales Desk";
   return "Performance Reports";
 }
 
 function getSectionSubtitle() {
   if (state.activeSection === "dashboard") return "Track sales, stock pressure, and operator activity from one workspace.";
+  if (state.activeSection === "restock") return "Add new products or increase stock levels from one dedicated form.";
   if (state.activeSection === "inventory") return "Review product records and focus on shelf movement.";
   if (state.activeSection === "sales") return "Capture transactions quickly with the active stock list.";
   return "Read the current business position and procurement signals.";
@@ -137,8 +140,8 @@ function renderTopbar() {
           <span class="search-icon">SR</span>
           <input id="search-input" type="search" placeholder="Search product, ID, category" value="${state.search}" />
         </label>
-        <button class="icon-button" type="button" aria-label="Notifications">NT</button>
-        <button class="primary-button" type="button" data-toolbar-action="add-record">Add New</button>
+        <button class="icon-button" type="button" aria-label="Notifications" data-toolbar-action="notifications">NT</button>
+        <button class="primary-button" type="button" data-toolbar-action="add-record">Restock</button>
         <button class="secondary-button" type="button" data-toolbar-action="export-view">Export</button>
       </div>
     </header>
@@ -251,6 +254,66 @@ function renderInventoryPanel() {
   `;
 }
 
+function renderRestockPanel() {
+  const lowStock = state.inventory.filter((item) => item.stock < 5);
+
+  return `
+    <section class="detail-grid">
+      <article class="panel form-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Restocking</p>
+            <h3>Add or update stock</h3>
+          </div>
+          <span class="panel-badge">Admin</span>
+        </div>
+        <form id="restock-form" class="stack-form">
+          <label>
+            Product ID
+            <input type="number" name="productId" min="1" placeholder="Example: 620" required />
+          </label>
+          <label>
+            Product Name
+            <input type="text" name="name" placeholder="Required for new products" />
+          </label>
+          <label>
+            Category
+            <input type="text" name="category" placeholder="Example: Stationery" />
+          </label>
+          <div class="form-row">
+            <label>
+              Quantity
+              <input type="number" name="quantity" min="1" value="1" required />
+            </label>
+            <label>
+              Buy Price
+              <input type="number" name="buyPrice" min="0" step="1" placeholder="0" />
+            </label>
+            <label>
+              Sell Price
+              <input type="number" name="sellPrice" min="0" step="1" placeholder="0" />
+            </label>
+          </div>
+          <button class="primary-button" type="submit">Save Stock</button>
+        </form>
+      </article>
+
+      <article class="panel spotlight-panel">
+        <p class="eyebrow">Restock Queue</p>
+        <h3>${lowStock.length ? `${lowStock.length} items need attention` : "Stock levels healthy"}</h3>
+        <div class="queue-list">
+          ${lowStock.length ? lowStock.map((item) => `
+            <div class="queue-item">
+              <span>${item.name}</span>
+              <strong>${item.stock} left</strong>
+            </div>
+          `).join("") : `<p class="muted-copy">No urgent purchase order is needed right now.</p>`}
+        </div>
+      </article>
+    </section>
+  `;
+}
+
 function renderActivityPanel() {
   return `
     <article class="panel side-panel">
@@ -354,13 +417,10 @@ function renderReportPanel(metrics) {
 }
 
 function renderMainContent(metrics) {
-  return `
-    <main class="workspace">
-      ${renderTopbar()}
-      ${renderNoticeBar()}
+  const sectionViews = {
+    dashboard: `
       ${renderMetricCards(metrics)}
       ${renderOverviewPanel(metrics)}
-
       <section class="content-grid">
         ${renderInventoryPanel()}
         <section class="side-stack">
@@ -368,9 +428,32 @@ function renderMainContent(metrics) {
           ${renderActionPanel()}
         </section>
       </section>
+    `,
+    restock: `
+      ${renderMetricCards(metrics)}
+      ${renderRestockPanel()}
+      ${renderInventoryPanel()}
+    `,
+    inventory: `
+      ${renderMetricCards(metrics)}
+      ${renderInventoryPanel()}
+    `,
+    sales: `
+      ${renderMetricCards(metrics)}
+      ${renderSalesPanel()}
+      ${renderInventoryPanel()}
+    `,
+    reports: `
+      ${renderMetricCards(metrics)}
+      ${renderReportPanel(metrics)}
+    `
+  };
 
-      ${state.activeSection === "sales" ? renderSalesPanel() : ""}
-      ${state.activeSection === "reports" ? renderReportPanel(metrics) : ""}
+  return `
+    <main class="workspace">
+      ${renderTopbar()}
+      ${renderNoticeBar()}
+      ${sectionViews[state.activeSection] || sectionViews.dashboard}
     </main>
   `;
 }
@@ -452,8 +535,14 @@ function bindToolbarActions() {
   document.querySelectorAll("[data-toolbar-action]").forEach((button) => {
     button.addEventListener("click", () => {
       if (button.dataset.toolbarAction === "add-record") {
-        state.activeSection = "sales";
-        state.notice = "Sales form opened.";
+        state.activeSection = "restock";
+        state.notice = "Restocking form opened.";
+        renderDashboard();
+      }
+
+      if (button.dataset.toolbarAction === "notifications") {
+        const lowStock = state.inventory.filter((item) => item.stock < 5).length;
+        state.notice = lowStock ? `${lowStock} product(s) need restocking.` : "No low-stock alerts right now.";
         renderDashboard();
       }
 
@@ -503,12 +592,74 @@ function bindSaleForm() {
   });
 }
 
+function bindRestockForm() {
+  const restockForm = document.querySelector("#restock-form");
+  if (!restockForm) {
+    return;
+  }
+
+  restockForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const formData = new FormData(restockForm);
+    const productId = Number(formData.get("productId"));
+    const quantity = Number(formData.get("quantity"));
+    const buyPrice = Number(formData.get("buyPrice"));
+    const sellPrice = Number(formData.get("sellPrice"));
+    const name = String(formData.get("name") || "").trim();
+    const category = String(formData.get("category") || "").trim();
+
+    if (!productId || quantity < 1) {
+      state.notice = "Enter a valid product ID and quantity.";
+      renderDashboard();
+      return;
+    }
+
+    const product = state.inventory.find((item) => item.id === productId);
+
+    if (product) {
+      product.stock += quantity;
+      if (buyPrice > 0) product.buyPrice = buyPrice;
+      if (sellPrice > 0) product.sellPrice = sellPrice;
+      if (name) product.name = name;
+      if (category) product.category = category;
+      state.expenses += product.buyPrice * quantity;
+      state.notice = `${product.name} restocked by ${quantity} units.`;
+      state.activity.unshift({
+        title: "Stock updated",
+        detail: `${product.name} received ${quantity} new units`,
+        time: "Just now",
+        tone: "neutral"
+      });
+    } else {
+      if (!name || !category || buyPrice <= 0 || sellPrice <= 0) {
+        state.notice = "New products need a name, category, buy price, and sell price.";
+        renderDashboard();
+        return;
+      }
+
+      state.inventory.push({ id: productId, name, stock: quantity, buyPrice, sellPrice, category });
+      state.expenses += buyPrice * quantity;
+      state.notice = `${name} added with ${quantity} units.`;
+      state.activity.unshift({
+        title: "Product added",
+        detail: `${name} added to inventory`,
+        time: "Just now",
+        tone: "accent"
+      });
+    }
+
+    state.activeSection = "inventory";
+    renderDashboard();
+  });
+}
+
 function bindEvents() {
   bindSectionEvents();
   bindSearch();
   bindQuickActions();
   bindToolbarActions();
   bindSaleForm();
+  bindRestockForm();
 }
 
 function startApp() {
